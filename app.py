@@ -2,6 +2,14 @@ import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+import plotly.express as px
+
+@st.cache_data
+def load_data():
+    df = pd.read_csv("data/raw/pha_dataset.csv")
+    return df
+
+df = load_data()
 
 PROJECT_DIR = Path(__file__).resolve().parent
 MODEL_PATH = PROJECT_DIR / "models" / "pha_classification_model.pkl"
@@ -29,11 +37,83 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🪐 Planetary Defense Analytics")
-st.write(
-    "Classifying and Predicting Asteroid Properties"
-)
+def show_dashboard(df):
+    st.title("🌌 Planetary Defense Analytics")
+    st.markdown(
+        "Explore NASA asteroid data, understand potential "
+        "hazards, and analyze asteroid properties using ML."
+    )
 
+    st.divider()
+
+    total_asteroids = len(df)
+    pha_count = (df["pha"] == "Y").sum()
+    non_pha_count = (df["pha"] == "N").sum()
+    diameter_count = df["diameter"].notna().sum()
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Total Asteroids", f"{total_asteroids:,}")
+    col2.metric("Potentially Hazardous", f"{pha_count:,}")
+    col3.metric("Non-Hazardous", f"{non_pha_count:,}")
+    col4.metric("Diameter Available", f"{diameter_count:,}")
+
+    st.divider()
+    st.subheader("☄️ Asteroid Hazard Distribution")
+    col1, col2 = st.columns(2)
+
+    with col1:
+        pha_data = df["pha"].value_counts().reset_index()
+        pha_data.columns = ["PHA Status", "Count"]
+        fig = px.pie(
+            pha_data,
+            names="PHA Status",
+            values="Count",
+            title="PHA vs Non-PHA Distribution",
+            hole=0.4
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col2:
+        diameter_data = df["diameter"].dropna()
+        fig = px.histogram(
+            diameter_data,
+            x="diameter",
+            nbins=50,
+            title="Asteroid Diameter Distribution",
+            labels={"diameter": "Diameter (km)"}
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    st.divider()
+
+    st.subheader("🪐 Asteroid Orbital Classification")
+    if "class" in df.columns:
+        class_data = (
+            df["class"]
+            .value_counts()
+            .reset_index()
+        )
+        class_data.columns = ["Orbital Class", "Count"]
+        fig = px.bar(
+            class_data,
+            x="Orbital Class",
+            y="Count",
+            title="Asteroids by Orbital Class"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    st.divider()
+
+    st.subheader("🌍 Near Earth Objects")
+    if "neo" in df.columns:
+        neo_data = df["neo"].value_counts().reset_index()
+        neo_data.columns = ["NEO Status", "Count"]
+        fig = px.bar(
+            neo_data,
+            x="NEO Status",
+            y="Count",
+            title="Near Earth Object Distribution"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    st.divider()
+    
 page = st.sidebar.selectbox(
     "Navigation",
     [
@@ -43,9 +123,11 @@ page = st.sidebar.selectbox(
     ]
 )
 
+
 if page == "Dashboard":
-    st.header("Asteroid Analytics Dashboard")
-    st.write("Explore NASA asteroid data and model predictions.")
+   # st.header("Asteroid Analytics Dashboard")
+    #st.write("Explore NASA asteroid data and model predictions.")
+    show_dashboard(df)
 
 
 elif page == "PHA Classification":
