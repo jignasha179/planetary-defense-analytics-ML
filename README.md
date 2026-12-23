@@ -108,3 +108,6 @@ This project is for educational and exploratory purposes. Predictions made by th
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+## stremlit APP
+https://planetary-defense-analytics-ml.streamlit.app/
