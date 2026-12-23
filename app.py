@@ -3,10 +3,18 @@ import pandas as pd
 import joblib
 from pathlib import Path
 import plotly.express as px
+from huggingface_hub import hf_hub_download
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("data/raw/pha_dataset.csv")
+
+    dataset_path = hf_hub_download(
+    repo_id="jignasha179/asteroid-datasets",
+    filename="pha_asteroid_clean_dataset.csv",
+    repo_type="dataset"
+    )
+    df = pd.read_csv(dataset_path)
+    #df = pd.read_csv("data/raw/pha_dataset.csv")
     return df
 
 df = load_data()
@@ -20,11 +28,19 @@ pha_model = pha_artifact["model"]
 pha_features = pha_artifact["feature_columns"]
 target_mapping = pha_artifact["target_mapping"]
 
-REGRESSION_MODEL_PATH = (
-    PROJECT_DIR / "models" / "diameter_regression_model.pkl"
+# REGRESSION_MODEL_PATH = (
+#     PROJECT_DIR / "models" / "diameter_regression_model.pkl"
+# )
+
+# regression_artifact = joblib.load(REGRESSION_MODEL_PATH)
+
+model_path = hf_hub_download(
+    repo_id="jignasha179/asteroid-models",
+    filename="diameter_regression_model.pkl",
+    repo_type="model"
 )
 
-regression_artifact = joblib.load(REGRESSION_MODEL_PATH)
+regression_artifact = joblib.load(model_path)
 
 regression_model = regression_artifact["model"]
 regression_features = regression_artifact["feature_columns"]

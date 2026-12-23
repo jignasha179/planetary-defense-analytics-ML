@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Large datasets
+data/raw/*.csv
+data/processed/*.csv
+
+# Trained models
+models/*.pkl
+
+# Hugging Face upload scripts (optional)
+# Keep upload scripts if you want them in your project
